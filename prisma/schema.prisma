@@ -1,0 +1,137 @@
+// ============================================================
+// 假性精熟研究平台 - 資料庫 Schema
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// 模組 A：實驗條件（Condition）
+// 定義四個實驗組別
+// ============================================================
+model Condition {
+  id          String        @id @default(cuid())
+  name        String        @unique // "NO_INTERVENTION" | "PREDICTION_GATE" | "SELF_EXPLAIN_GATE" | "DELAY_FRICTION"
+  label       String        // 中文標籤：「無介入」「先猜再問」「自我解釋」「延遲顯示」
+  description String?
+  aiAllowed   Boolean       @default(true)
+  gateType    String?       // "PREDICTION" | "SELF_EXPLAIN" | "DELAY" | null
+  delayMs     Int?          // 延遲毫秒數（僅 DELAY_FRICTION 組使用）
+  participants Participant[]
+  createdAt   DateTime      @default(now())
+}
+
+// ============================================================
+// 模組 A：受試者（Participant）
+// 匿名登入，以代碼識別
+// ============================================================
+model Participant {
+  id          String        @id @default(cuid())
+  code        String        @unique // 受試者代碼（登入用）
+  conditionId String
+  condition   Condition     @relation(fields: [conditionId], references: [id])
+  currentPhase Int          @default(1) // 1=練習, 2=延遲測驗, 3=遷移測驗
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  attempts    Attempt[]
+  events      EventLog[]
+  aiMessages  AIMessage[]
+
+  @@index([conditionId])
+}
+
+// ============================================================
+// 模組 C：題庫（Item Bank）
+// 程式碼追蹤題，支援版本 A/B/Transfer
+// ============================================================
+model Item {
+  id            String    @id @default(cuid())
+  title         String    // 題目標題（方便管理）
+  codeContent   String    // 程式碼片段（HTML escaped）
+  language      String    @default("python") // 程式語言
+  question      String    // 題目描述
+  options       Json      // 選項陣列：[{ id: "A", text: "..." }, ...]
+  correctOption String    // 正確選項 id
+  isMultiple    Boolean   @default(false) // 是否多選
+  conceptTags   String[]  // 概念標籤：["loop", "condition", "array"]
+  version       String    // "A" | "B" | "Transfer"
+  difficulty    String?   // "easy" | "medium" | "hard"
+  phase         Int       // 此題歸屬哪個 phase (1, 2, 3)
+  orderIndex    Int       @default(0) // 題目排序
+
+  attempts      Attempt[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([phase, version])
+}
+
+// ============================================================
+// 模組 F：作答紀錄（Attempt）
+// 每題作答的最終結果
+// ============================================================
+model Attempt {
+  id              String    @id @default(cuid())
+  participantId   String
+  participant     Participant @relation(fields: [participantId], references: [id])
+  itemId          String
+  item            Item        @relation(fields: [itemId], references: [id])
+  phase           Int         // 作答時的 phase
+  selectedOption  String      // 最終選擇
+  isCorrect       Boolean
+  confidencePre   Int?        // 提交前信心 (0-100)
+  confidencePost  Int?        // 提交後信心 (0-100)
+  revisionCount   Int         @default(0) // 選項修改次數
+  startedAt       DateTime    // 開始作答時間
+  submittedAt     DateTime    @default(now()) // 提交時間
+  timeSpentMs     Int?        // 作答毫秒數
+
+  @@unique([participantId, itemId])
+  @@index([participantId])
+  @@index([itemId])
+}
+
+// ============================================================
+// 模組 F：事件日誌（EventLog）
+// 記錄所有互動事件（選項變更、開啟 AI、提交等）
+// ============================================================
+model EventLog {
+  id              String    @id @default(cuid())
+  participantId   String
+  participant     Participant @relation(fields: [participantId], references: [id])
+  eventType       String    // "OPTION_CHANGE" | "OPEN_AI_PANEL" | "SUBMIT" | "PAGE_LEAVE" | "TAB_SWITCH" | ...
+  eventData       Json?     // 彈性資料欄位
+  itemId          String?   // 相關題目 id（可選）
+  phase           Int?      // 事件發生時的 phase
+  timestamp       DateTime  @default(now())
+
+  @@index([participantId, eventType])
+  @@index([timestamp])
+}
+
+// ============================================================
+// 模組 F：AI 互動紀錄（AIMessage）
+// 記錄所有 AI 對話內容
+// ============================================================
+model AIMessage {
+  id              String    @id @default(cuid())
+  participantId   String
+  participant     Participant @relation(fields: [participantId], references: [id])
+  itemId          String?   // 相關題目 id
+  role            String    // "user" | "assistant" | "system"
+  mode            String?   // "hint" | "explain" | "result"（AI 互動模式）
+  content         String
+  gateCompleted   Boolean   @default(false) // 是否通過 gate
+  gateResponse    String?   // gate 回應內容（先猜或自我解釋的文字）
+  responseTimeMs  Int?      // AI 回覆至提交的延遲毫秒
+  timestamp       DateTime  @default(now())
+
+  @@index([participantId])
+  @@index([itemId])
+}

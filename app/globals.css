@@ -1,0 +1,390 @@
+@import "tailwindcss";
+
+:root {
+  /* Deep Space Neon Palette */
+  --color-bg: #050510;
+  --color-surface: rgba(255, 255, 255, 0.03);
+  --color-surface-2: rgba(255, 255, 255, 0.05);
+  --color-border: rgba(255, 255, 255, 0.08);
+
+  --color-text: #e2e8f0;
+  --color-text-muted: #94a3b8;
+
+  --color-primary: #6366f1; /* Indigo 500 */
+  --color-primary-hover: #818cf8;
+  --color-accent: #00ffff; /* Cyan Neon */
+
+  --color-success: #10b981; /* Emerald 500 */
+  --color-error: #f43f5e; /* Rose 500 */
+  --color-warning: #f59e0b; /* Amber 500 */
+
+  --color-code-bg: #0a0e17;
+
+  /* Font Variables defined in layout.tsx */
+  --font-heading: var(--font-outfit), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
+  --font-mono: var(--font-fira-code), monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15), transparent 40%),
+    radial-gradient(circle at 0% 50%, rgba(168, 85, 247, 0.08), transparent 40%),
+    radial-gradient(circle at 100% 50%, rgba(6, 182, 212, 0.08), transparent 40%);
+  background-attachment: fixed;
+}
+
+/* Glassmorphism Utilities */
+.glass {
+  background: rgba(20, 20, 30, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+.glass-card {
+  background: var(--color-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-primary {
+  background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 全域卡片樣式 */
+.card {
+  background: var(--color-surface);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover:hover {
+  border-color: rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 30px rgba(99, 102, 241, 0.1);
+  transform: translateY(-2px);
+}
+
+/* 按鈕基底 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: none;
+  outline: none;
+  font-family: var(--font-body);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--color-primary), #4f46e5);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+.btn-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.btn-outline:hover {
+  border-color: var(--color-primary);
+  background: rgba(99, 102, 241, 0.1);
+  color: white;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.1);
+}
+
+/* 輸入框 */
+.input {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--color-text);
+  font-size: 15px;
+  outline: none;
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+}
+
+/* 信心滑桿 */
+.confidence-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+.confidence-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-text);
+  cursor: pointer;
+  border: 2px solid var(--color-primary);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  transition: all 0.2s ease;
+}
+
+.confidence-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+  background: white;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.8);
+}
+
+/* 選項按鈕 */
+.option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--color-text-muted);
+  font-size: 15px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-mono);
+  position: relative;
+  overflow: hidden;
+}
+
+.option-btn:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-text);
+  transform: translateX(4px);
+}
+
+.option-btn.selected {
+  border-color: var(--color-primary);
+  background: rgba(99, 102, 241, 0.15);
+  color: white;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+}
+
+.option-btn.correct {
+  border-color: var(--color-success);
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+
+.option-btn.incorrect {
+  border-color: var(--color-error);
+  background: rgba(244, 63, 94, 0.15);
+  color: #f43f5e;
+}
+
+/* 程式碼區塊 */
+.code-block {
+  background: #09090b; /* Zinc 950 specifically for code */
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 24px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.8;
+  counter-reset: line;
+  box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+}
+
+.code-line {
+  display: block;
+  padding-left: 3.5em;
+  position: relative;
+  color: #d4d4d8;
+}
+
+.code-line::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 0;
+  width: 2.5em;
+  text-align: right;
+  color: #52525b; /* Zinc 600 */
+  font-size: 12px;
+  user-select: none;
+}
+
+/* 進度條 */
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--color-primary),
+    #c084fc
+  );
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 動畫 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-in {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 20px 4px rgba(99, 102, 241, 0.15);
+  }
+}
+
+.pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Flashy Enhancements (Pro Max Ultra) */
+@keyframes border-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.neon-border {
+  position: relative;
+  border: double 1px transparent;
+  border-radius: 12px;
+  background-image: linear-gradient(#050510, #050510), 
+                    linear-gradient(90deg, #6366f1, #00ffff, #ec4899, #6366f1);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 200% 200%;
+  animation: border-flow 4s ease-in-out infinite; /* Smoother easing, slower duration */
+}
+
+.holographic {
+  background: rgba(15, 15, 30, 0.7); /* Slightly more transparent for depth */
+  backdrop-filter: blur(24px); /* Heavier blur for premium glass feel */
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 255, 255, 0.15);
+  box-shadow: 
+    0 4px 30px rgba(0, 0, 0, 0.1),
+    0 0 20px rgba(0, 255, 255, 0.05),
+    inset 0 0 20px rgba(99, 102, 241, 0.05); /* Subtler inner glow */
+}
+
+@keyframes holographic-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 255, 0.15), inset 0 0 10px rgba(99, 102, 241, 0.1); }
+  50% { box-shadow: 0 0 40px rgba(0, 255, 255, 0.25), inset 0 0 30px rgba(99, 102, 241, 0.2); }
+}
+
+.holographic-active {
+  animation: holographic-pulse 3s infinite ease-in-out;
+}
+
